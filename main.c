@@ -94,6 +94,38 @@ gate_id_t* decoder_4x16(wire_id_t inputs[4]) {
     return output;
 }
 
+void ram_registre(wire_id_t x, wire_id_t y, wire_id_t set, wire_id_t enable, bus_id_t io_bus) {
+    gate_id_t selector = and_gate(x, y);
+    gate_id_t s = and_gate(new_wire(selector), set);
+    gate_id_t e = and_gate(new_wire(selector), enable);
+    add_bus_inputs(io_bus, new_wires(registre(wires_from_bus(io_bus), new_wire(s), new_wire(e)), BUS_WIDTH));
+}
+
+void ram(bus_id_t io_bus, wire_id_t sa, wire_id_t s, wire_id_t e) {
+    gate_id_t* addresses = memory(wires_from_bus(io_bus), sa);
+    wire_id_t in_decoder_x[4] = {
+        new_wire(addresses[0]),
+        new_wire(addresses[1]),
+        new_wire(addresses[2]),
+        new_wire(addresses[3])
+    };
+    wire_id_t in_decoder_y[4] = {
+        new_wire(addresses[4]),
+        new_wire(addresses[5]),
+        new_wire(addresses[6]),
+        new_wire(addresses[7])
+    };
+
+    gate_id_t* decoder_x = decoder_4x16(in_decoder_x);
+    gate_id_t* decoder_y = decoder_4x16(in_decoder_y);
+
+    for(size_t x = 0; x < 16; x++) {
+        for(size_t y = 0; y < 16; y++) {
+            ram_registre(new_wire(decoder_x[x]), new_wire(decoder_y[y]), s, e, io_bus);
+        }
+    }
+}
+
 int main(void) {
     pin_t inputs[BUS_WIDTH] = {0};
     for(size_t i = 0; i < BUS_WIDTH; i++) {
@@ -138,6 +170,34 @@ int main(void) {
     print_pins(decoded, 16);
 
     print_ship_stat();
+
+    pin_t inputs_io[BUS_WIDTH] = {0};
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputs_io[i] = new_pin();
+    }
+    pin_t s = new_pin();
+    pin_t sa = new_pin();
+    pin_t e = new_pin();
+    bus_id_t io_bus = new_bus();
+    add_bus_inputs(io_bus, inputs_io);
+    ram(io_bus, sa, s, e);
+
+    print_ship_stat();
+
+    set_pins(inputs_io, 10);
+    set_pin(sa, true);
+    set_pin(sa, false);
+    set_pins(inputs_io, 254);
+    set_pin(s, true);
+    set_pin(s, false);
+    set_pins(inputs_io, 10);
+    set_pin(sa, true);
+    set_pin(sa, false);
+    set_pins(inputs_io, 0);
+    set_pin(e, true);
+
+    print_bus(io_bus);
+
 
     arena_free(&arena_ctx);
     return 0;
