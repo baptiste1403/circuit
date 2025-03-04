@@ -20,6 +20,11 @@
     #define debug(text, ...)
 #endif
 
+#ifndef CIRCUIT_ARENA_CONTEXT
+    static arena_t circuit_arena_ctx = {0};
+    #define CIRCUIT_ARENA_CONTEXT circuit_arena_ctx
+#endif
+
 #define BUS_WIDTH 8
 
 typedef ssize_t gate_id_t;
@@ -81,7 +86,8 @@ wire_id_t* new_wires(gate_id_t* gates, size_t gates_size);
 gate_id_t nand_gate(wire_id_t inA, wire_id_t inB);
 pin_t new_pin(void);
 void set_pin(wire_id_t pin, bool value);
-void set_pins(wire_id_t wire_ids[BUS_WIDTH], unsigned char value);
+void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value);
+bool get_pin(wire_id_t pin);
 void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire);
 void connect_gate(gate_id_t output, input_type_t input_num, gate_id_t input);
 void set_wire_input(wire_id_t wire, gate_id_t gate);

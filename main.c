@@ -12,6 +12,7 @@ static arena_t arena_ctx = {0};
 #include "gates.h"
 #include "misc.h"
 #include "memory.h"
+#include "alu.h"
 
 int main(void) {
     pin_t inputs[BUS_WIDTH] = {0};
@@ -26,11 +27,11 @@ int main(void) {
     add_bus_inputs(bus, inputs);
     add_bus_inputs(bus, new_wires(registre(wires_from_bus(bus), set, enable), BUS_WIDTH));
 
-    set_pins(inputs, 234);
+    set_pins(inputs, BUS_WIDTH, 234);
     print_bus(bus);
     set_pin(set, true);
     set_pin(set, false);
-    set_pins(inputs, 0);
+    set_pins(inputs, BUS_WIDTH, 0);
     print_bus(bus);
     set_pin(enable, true);
     print_bus(bus);
@@ -71,16 +72,16 @@ int main(void) {
 
     print_ship_stat();
 
-    set_pins(inputs_io, 10);
+    set_pins(inputs_io, BUS_WIDTH, 10);
     set_pin(sa, true);
     set_pin(sa, false);
-    set_pins(inputs_io, 254);
+    set_pins(inputs_io, BUS_WIDTH, 254);
     set_pin(s, true);
     set_pin(s, false);
-    set_pins(inputs_io, 10);
+    set_pins(inputs_io, BUS_WIDTH, 10);
     set_pin(sa, true);
     set_pin(sa, false);
-    set_pins(inputs_io, 0);
+    set_pins(inputs_io, BUS_WIDTH, 0);
     set_pin(e, true);
 
     print_bus(io_bus);
@@ -99,6 +100,36 @@ int main(void) {
     set_pin(xorA, true);
     set_pin(xorB, true);
     print_pins(&xor_out, 1);
+
+    pin_t input_shift_r[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        input_shift_r[i] = new_pin();
+    }
+
+    set_pins(input_shift_r, BUS_WIDTH, 63);
+    pin_t* output_shift_r = new_wires(r_shifter(input_shift_r, NO_INPUT, NULL), BUS_WIDTH);
+    print_pins(input_shift_r, BUS_WIDTH);
+    print_pins(output_shift_r, BUS_WIDTH);
+
+    pin_t input_shift_l[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        input_shift_l[i] = new_pin();
+    }
+
+    set_pins(input_shift_l, BUS_WIDTH, 63);
+    pin_t* output_shift_l = new_wires(l_shifter(input_shift_l, NO_INPUT, NULL), BUS_WIDTH);
+    print_pins(input_shift_l, BUS_WIDTH);
+    print_pins(output_shift_l, BUS_WIDTH);
+
+    pin_t input_inverter[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        input_inverter[i] = new_pin();
+    }
+
+    set_pins(input_inverter, BUS_WIDTH, 63);
+    pin_t* output_inverter = new_wires(inverter(input_inverter), BUS_WIDTH);
+    print_pins(input_inverter, BUS_WIDTH);
+    print_pins(output_inverter, BUS_WIDTH);
 
     arena_free(&arena_ctx);
     return 0;

@@ -1,0 +1,121 @@
+#ifndef ALU_H
+#define ALU_H
+
+#include "gates.h"
+#include "misc.h"
+#include "memory.h"
+
+gate_id_t* r_shifter(wire_id_t inputs[BUS_WIDTH], wire_id_t shift_in, gate_id_t* shift_out_ptr) {
+    pin_t s = new_pin();
+    set_pin(s, true);
+    gate_id_t* reg_in = memory(inputs, s);
+    
+    gate_id_t inputs_out_reg[BUS_WIDTH] = {
+        new_wire(reg_in[1]),
+        new_wire(reg_in[2]),
+        new_wire(reg_in[3]),
+        new_wire(reg_in[4]),
+        new_wire(reg_in[5]),
+        new_wire(reg_in[6]),
+        new_wire(reg_in[7]),
+        shift_in,
+    };
+    if(shift_out_ptr != NULL) *shift_out_ptr = reg_in[0];
+    return memory(inputs_out_reg, s);
+}
+
+gate_id_t* l_shifter(wire_id_t inputs[BUS_WIDTH], wire_id_t shift_in, gate_id_t* shift_out_ptr) {
+    pin_t s = new_pin();
+    set_pin(s, true);
+    gate_id_t* reg_in = memory(inputs, s);
+    
+    gate_id_t inputs_out_reg[BUS_WIDTH] = {
+        shift_in,
+        new_wire(reg_in[0]),
+        new_wire(reg_in[1]),
+        new_wire(reg_in[2]),
+        new_wire(reg_in[3]),
+        new_wire(reg_in[4]),
+        new_wire(reg_in[5]),
+        new_wire(reg_in[6]),
+        
+    };
+    if(shift_out_ptr != NULL) *shift_out_ptr = reg_in[7];
+    return memory(inputs_out_reg, s);
+}
+
+gate_id_t* inverter(wire_id_t inputs[BUS_WIDTH]) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    output[0] = not_gate(inputs[0]);
+    output[1] = not_gate(inputs[1]);
+    output[2] = not_gate(inputs[2]);
+    output[3] = not_gate(inputs[3]);
+    output[4] = not_gate(inputs[4]);
+    output[5] = not_gate(inputs[5]);
+    output[6] = not_gate(inputs[6]);
+    output[7] = not_gate(inputs[7]);
+    return output;
+}
+
+gate_id_t* ANDer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    output[0] = and_gate(inputsA[0], inputsB[0]);
+    output[1] = and_gate(inputsA[1], inputsB[1]);
+    output[2] = and_gate(inputsA[2], inputsB[2]);
+    output[3] = and_gate(inputsA[3], inputsB[3]);
+    output[4] = and_gate(inputsA[4], inputsB[4]);
+    output[5] = and_gate(inputsA[5], inputsB[5]);
+    output[6] = and_gate(inputsA[6], inputsB[6]);
+    output[7] = and_gate(inputsA[7], inputsB[7]);
+    return output;
+}
+
+gate_id_t* ORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    output[0] = or_gate(inputsA[0], inputsB[0]);
+    output[1] = or_gate(inputsA[1], inputsB[1]);
+    output[2] = or_gate(inputsA[2], inputsB[2]);
+    output[3] = or_gate(inputsA[3], inputsB[3]);
+    output[4] = or_gate(inputsA[4], inputsB[4]);
+    output[5] = or_gate(inputsA[5], inputsB[5]);
+    output[6] = or_gate(inputsA[6], inputsB[6]);
+    output[7] = or_gate(inputsA[7], inputsB[7]);
+    return output;
+}
+
+gate_id_t* XORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    output[0] = xor_gate(inputsA[0], inputsB[0]);
+    output[1] = xor_gate(inputsA[1], inputsB[1]);
+    output[2] = xor_gate(inputsA[2], inputsB[2]);
+    output[3] = xor_gate(inputsA[3], inputsB[3]);
+    output[4] = xor_gate(inputsA[4], inputsB[4]);
+    output[5] = xor_gate(inputsA[5], inputsB[5]);
+    output[6] = xor_gate(inputsA[6], inputsB[6]);
+    output[7] = xor_gate(inputsA[7], inputsB[7]);
+    return output;
+}
+
+gate_id_t full_add(wire_id_t inputA, wire_id_t inputB, wire_id_t carry_in, wire_id_t* carry_out_ptr) {
+    gate_id_t xor1 = xor_gate(inputA, inputB);
+    gate_id_t xor2 = xor_gate(new_wire(xor1), carry_in);
+    *carry_out_ptr = or_gate(new_wire(and_gate(xor1, carry_in)), new_wire(and_gate(inputA, inputB)));
+    return xor2;
+}
+
+gate_id_t* adder(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH], wire_id_t carry_in, wire_id_t* carry_out_ptr) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    wire_id_t carry_out;
+    output[0] = full_add(inputsA[0], inputsB[0], carry_in, &carry_out);
+    output[1] = full_add(inputsA[1], inputsB[1], carry_out, &carry_out);
+    output[2] = full_add(inputsA[2], inputsB[2], carry_out, &carry_out);
+    output[3] = full_add(inputsA[3], inputsB[3], carry_out, &carry_out);
+    output[4] = full_add(inputsA[4], inputsB[4], carry_out, &carry_out);
+    output[5] = full_add(inputsA[5], inputsB[5], carry_out, &carry_out);
+    output[6] = full_add(inputsA[6], inputsB[6], carry_out, &carry_out);
+    output[7] = full_add(inputsA[7], inputsB[7], carry_out, &carry_out);
+    *carry_out_ptr = carry_out;
+    return output;
+}
+
+#endif // ALU_H

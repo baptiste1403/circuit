@@ -3,12 +3,12 @@
 
 #include "circuit.h"
 
-gate_id_t inverter(wire_id_t in) {
+gate_id_t not_gate(wire_id_t in) {
     return nand_gate(in, in);
 }
 
 gate_id_t and_gate(wire_id_t inA, wire_id_t inB) {
-    return inverter(new_wire(nand_gate(inA, inB)));
+    return not_gate(new_wire(nand_gate(inA, inB)));
 }
 
 gate_id_t and_gate_4(wire_id_t inA, wire_id_t inB, wire_id_t inC, wire_id_t inD) {
@@ -19,11 +19,11 @@ gate_id_t and_gate_4(wire_id_t inA, wire_id_t inB, wire_id_t inC, wire_id_t inD)
 }
 
 gate_id_t or_gate(wire_id_t inA, wire_id_t inB) {
-    return and_gate(new_wire(inverter(inA)), new_wire(inverter(inB)));
+    return nand_gate(new_wire(not_gate(inA)), new_wire(not_gate(inB)));
 }
 
 gate_id_t xor_gate(wire_id_t inA, wire_id_t inB) {
-    return nand_gate(new_wire(nand_gate(new_wire(inverter(inA)), inB)), new_wire(nand_gate(new_wire(inverter(inB)), inA)));
+    return nand_gate(new_wire(nand_gate(new_wire(not_gate(inA)), inB)), new_wire(nand_gate(new_wire(not_gate(inB)), inA)));
 }
 
 #endif // GATES_H

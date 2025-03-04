@@ -1,10 +1,5 @@
 #include "circuit.h"
 
-#ifndef CIRCUIT_ARENA_CONTEXT
-    static arena_t circuit_arena_ctx = {0};
-    #define CIRCUIT_ARENA_CONTEXT circuit_arena_ctx
-#endif
-
 static gates_t gates = {0};
 static wires_t wires = {0};
 static buses_t buses = {0};
@@ -47,11 +42,15 @@ void set_pin(wire_id_t pin, bool value) {
     simulate();
 }
 
-void set_pins(wire_id_t wire_ids[BUS_WIDTH], unsigned char value) {
+void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value) {
     unsigned char mask = 1;
-    for(size_t i = 0; i < BUS_WIDTH; i++) {
-        set_pin(wire_ids[i], (((mask << i) & value) > 0) ? true : false); 
+    for(size_t i = 0; i < nb_pins; i++) {
+        set_pin(wire_ids[i], (((mask << i) & value) > 0) ? true : false);
     }
+}
+
+bool get_pin(wire_id_t pin) {
+    return wires.items[pin].value;
 }
 
 void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire) {

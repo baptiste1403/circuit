@@ -5,7 +5,7 @@
 #include "gates.h"
 
 gate_id_t* enabler(wire_id_t inputs[BUS_WIDTH], wire_id_t enable) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
 
     for(size_t i = 0; i < BUS_WIDTH; i++) {
         output[i] = and_gate(inputs[i], enable);
@@ -14,12 +14,12 @@ gate_id_t* enabler(wire_id_t inputs[BUS_WIDTH], wire_id_t enable) {
 }
 
 gate_id_t* decoder_4x16(wire_id_t inputs[4]) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, 16, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, 16, sizeof(gate_id_t));
     wire_id_t inverted_inputs[4] = {
-        new_wire(inverter(inputs[0])),
-        new_wire(inverter(inputs[1])),
-        new_wire(inverter(inputs[2])),
-        new_wire(inverter(inputs[3]))
+        new_wire(not_gate(inputs[0])),
+        new_wire(not_gate(inputs[1])),
+        new_wire(not_gate(inputs[2])),
+        new_wire(not_gate(inputs[3]))
     };
     output[0] = and_gate_4(inverted_inputs[3], inverted_inputs[2], inverted_inputs[1], inverted_inputs[0]);
     output[1] = and_gate_4(inverted_inputs[3], inverted_inputs[2], inverted_inputs[1], inputs[0]);
