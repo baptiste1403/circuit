@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <assert.h>
+#include <stdio.h>
 #ifdef CIRCUIT_IMPLEMENTATION
     #define ARENA_IMPLEMENTATION
 #endif
@@ -16,7 +17,6 @@
 #endif
 
 #if CIRCUIT_DEBUG_MODE==true
-    #include <stdio.h>
     #define debug(text, ...) printf((text), __VA_ARGS__)
 #else
     #define debug(text, ...)
@@ -79,10 +79,11 @@ typedef struct {
 typedef wire_id_t pin_t;
 
 wire_id_t new_wire(gate_id_t input);
-wire_id_t* new_wires(gate_id_t gates[BUS_WIDTH]);
-gate_id_t new_nand_gate(wire_id_t inA, wire_id_t inB);
+wire_id_t* new_wires(gate_id_t* gates, size_t gates_size);
+gate_id_t nand_gate(wire_id_t inA, wire_id_t inB);
 pin_t new_pin();
 void set_pin(wire_id_t pin, bool value);
+void set_pins(wire_id_t wire_ids[BUS_WIDTH], unsigned char value);
 void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire);
 void connect_gate(gate_id_t output, input_type_t input_num, gate_id_t input);
 void set_wire_input(wire_id_t wire, gate_id_t gate);
@@ -92,6 +93,9 @@ void add_bus_input(bus_id_t bus, size_t wire_num, wire_id_t wire);
 void add_bus_inputs(bus_id_t bus, wire_id_t wires[BUS_WIDTH]);
 wire_id_t wire_from_bus(bus_id_t bus, size_t wire_num);
 wire_id_t* wires_from_bus(bus_id_t bus);
+void print_bus(bus_id_t bus);
+void print_pins(pin_t* pins, size_t pin_size);
+void print_ship_stat();
 
 // #ifdef CIRCUIT_IMPLEMENTATION
 
@@ -114,15 +118,15 @@ wire_id_t new_wire(gate_id_t input) {
     return wires.count-1;
 }
 
-wire_id_t* new_wires(gate_id_t gates[BUS_WIDTH]) {
-    wire_id_t* output = (wire_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(wire_id_t));
-    for(size_t i = 0; i < BUS_WIDTH; i++) {
+wire_id_t* new_wires(gate_id_t* gates, size_t gates_size) {
+    wire_id_t* output = (wire_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, gates_size, sizeof(wire_id_t));
+    for(size_t i = 0; i < gates_size; i++) {
         output[i] = new_wire(gates[i]);
     }
     return output;
 }
 
-gate_id_t new_nand_gate(wire_id_t inA, wire_id_t inB) {
+gate_id_t nand_gate(wire_id_t inA, wire_id_t inB) {
     gate_t gate = {0};
     gate.inputs[0] = inA;
     gate.inputs[1] = inB;
@@ -142,6 +146,13 @@ void set_pin(wire_id_t pin, bool value) {
     simulate();
 }
 
+void set_pins(wire_id_t wire_ids[BUS_WIDTH], unsigned char value) {
+    unsigned char mask = 1;
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        set_pin(wire_ids[i], (((mask << i) & value) > 0) ? true : false); 
+    }
+}
+
 void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire) {
     gates.items[gate].inputs[input_num] = wire;
     simulate();
@@ -156,9 +167,9 @@ void set_wire_input(wire_id_t wire, gate_id_t gate) {
     simulate();
 }
 
-void set_wires_inputs(wire_id_t wires[BUS_WIDTH], gate_id_t gates[BUS_WIDTH]) {
+void set_wires_inputs(wire_id_t wire_ids[BUS_WIDTH], gate_id_t gate_ids[BUS_WIDTH]) {
     for(size_t i = 0; i < BUS_WIDTH; i++) {
-        set_wire_input(wires[i], gates[i]);
+        set_wire_input(wire_ids[i], gate_ids[i]);
     }
 }
 
@@ -172,9 +183,9 @@ void add_bus_input(bus_id_t bus, size_t wire_num, wire_id_t wire) {
     simulate();
 }
 
-void add_bus_inputs(bus_id_t bus, wire_id_t wires[BUS_WIDTH]) {
+void add_bus_inputs(bus_id_t bus, wire_id_t wire_ids[BUS_WIDTH]) {
     for(size_t i = 0; i < BUS_WIDTH; i++) {
-        add_bus_input(bus, i, wires[i]);
+        add_bus_input(bus, i, wire_ids[i]);
     }
 }
 
@@ -241,6 +252,38 @@ void simulate() {
         update_wires();
         update_buses();
     } while(!update_gates());
+}
+
+void print_bus(bus_id_t bus) {
+    for(ssize_t i = BUS_WIDTH-1; i >= 0; i--) {
+        size_t nb_high = 0;
+        for(size_t k = 0; k < buses.items[bus].wires[i].wires_in.count; k++) {
+            nb_high += wires.items[buses.items[bus].wires[i].wires_in.items[k]].value;
+        }
+        assert((nb_high <= 1) && "bus is flickering");
+        bool new_val;
+        if(nb_high > 0) {
+            new_val = true;
+        } else {
+            new_val = false;
+        }
+        printf("%d ", new_val);
+    }
+    printf("\n");
+}
+
+void print_pins(pin_t* pins, size_t pin_size) {
+    for(ssize_t i = pin_size-1; i >= 0; i--) {
+        printf("%d ", wires.items[pins[i]].value);
+    }
+    printf("\n");
+}
+
+void print_ship_stat() {
+    printf("\nchip info:\n");
+    printf("   number of NAND gates : %lu\n", gates.count);
+    printf("   number of wires : %lu\n", wires.count);
+    printf("   number of buses : %lu\n\n", buses.count);
 }
 
 // #endif // CIRCUIT_IMPLEMENTATION

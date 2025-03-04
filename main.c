@@ -14,18 +14,25 @@ static arena_t arena_ctx = {0};
 #include "circuit.h"
 
 gate_id_t inverter(wire_id_t in) {
-    return new_nand_gate(in, in);
+    return nand_gate(in, in);
 }
 
 gate_id_t and_gate(wire_id_t inA, wire_id_t inB) {
-    return inverter(new_wire(new_nand_gate(inA, inB)));
+    return inverter(new_wire(nand_gate(inA, inB)));
+}
+
+gate_id_t and_gate_4(wire_id_t inA, wire_id_t inB, wire_id_t inC, wire_id_t inD) {
+    gate_id_t gate1 = and_gate(inA, inB);
+    gate_id_t gate2 = and_gate(new_wire(gate1), inC);
+    gate_id_t gate3 = and_gate(new_wire(gate2), inD);
+    return gate3;
 }
 
 gate_id_t bit_memory(wire_id_t in, wire_id_t set) {
-    gate_id_t gate1 = new_nand_gate(NO_INPUT, NO_INPUT);
-    gate_id_t gate2 = new_nand_gate(NO_INPUT, NO_INPUT);
-    gate_id_t gate3 = new_nand_gate(NO_INPUT, NO_INPUT);
-    gate_id_t gate4 = new_nand_gate(NO_INPUT, NO_INPUT);
+    gate_id_t gate1 = nand_gate(NO_INPUT, NO_INPUT);
+    gate_id_t gate2 = nand_gate(NO_INPUT, NO_INPUT);
+    gate_id_t gate3 = nand_gate(NO_INPUT, NO_INPUT);
+    gate_id_t gate4 = nand_gate(NO_INPUT, NO_INPUT);
     
     set_gate_input(gate1, INPUT_A, in);
     set_gate_input(gate2, INPUT_B, set);
@@ -56,26 +63,35 @@ gate_id_t* enabler(wire_id_t inputs[BUS_WIDTH], wire_id_t enable) {
     return output;
 }
 
-void print_bus(bus_id_t bus) {
-    for(size_t i = 0; i < BUS_WIDTH; i++) {
-        size_t nb_high = 0;
-        for(size_t k = 0; k < buses.items[bus].wires[i].wires_in.count; k++) {
-            nb_high += wires.items[buses.items[bus].wires[i].wires_in.items[k]].value;
-        }
-        assert((nb_high <= 1) && "bus is flickering");
-        bool new_val;
-        if(nb_high > 0) {
-            new_val = true;
-        } else {
-            new_val = false;
-        }
-        printf("%d ", new_val);
-    }
-    printf("\n");
+gate_id_t* registre(wire_id_t inputs[BUS_WIDTH], wire_id_t set, wire_id_t enable) {
+    return enabler(new_wires(memory(inputs, set), BUS_WIDTH), enable);
 }
 
-gate_id_t* registre(wire_id_t inputs[BUS_WIDTH], wire_id_t set, wire_id_t enable) {
-    return enabler(new_wires(memory(inputs, set)), enable);
+gate_id_t* decoder_4x16(wire_id_t inputs[4]) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, 16, sizeof(gate_id_t));
+    wire_id_t inverted_inputs[4] = {
+        new_wire(inverter(inputs[0])),
+        new_wire(inverter(inputs[1])),
+        new_wire(inverter(inputs[2])),
+        new_wire(inverter(inputs[3]))
+    };
+    output[0] = and_gate_4(inverted_inputs[3], inverted_inputs[2], inverted_inputs[1], inverted_inputs[0]);
+    output[1] = and_gate_4(inverted_inputs[3], inverted_inputs[2], inverted_inputs[1], inputs[0]);
+    output[2] = and_gate_4(inverted_inputs[3], inverted_inputs[2], inputs[1], inverted_inputs[0]);
+    output[3] = and_gate_4(inverted_inputs[3], inverted_inputs[2], inputs[1], inputs[0]);
+    output[4] = and_gate_4(inverted_inputs[3], inputs[2], inverted_inputs[1], inverted_inputs[0]);
+    output[5] = and_gate_4(inverted_inputs[3], inputs[2], inverted_inputs[1], inputs[0]);
+    output[6] = and_gate_4(inverted_inputs[3], inputs[2], inputs[1], inverted_inputs[0]);
+    output[7] = and_gate_4(inverted_inputs[3], inputs[2], inputs[1], inputs[0]);
+    output[8] = and_gate_4(inputs[3], inverted_inputs[2], inverted_inputs[1], inverted_inputs[0]);
+    output[9] = and_gate_4(inputs[3], inverted_inputs[2], inverted_inputs[1], inputs[0]);
+    output[10] = and_gate_4(inputs[3], inverted_inputs[2], inputs[1], inverted_inputs[0]);
+    output[11] = and_gate_4(inputs[3], inverted_inputs[2], inputs[1], inputs[0]);
+    output[12] = and_gate_4(inputs[3], inputs[2], inverted_inputs[1], inverted_inputs[0]);
+    output[13] = and_gate_4(inputs[3], inputs[2], inverted_inputs[1], inputs[0]);
+    output[14] = and_gate_4(inputs[3], inputs[2], inputs[1], inverted_inputs[0]);
+    output[15] = and_gate_4(inputs[3], inputs[2], inputs[1], inputs[0]);
+    return output;
 }
 
 int main(void) {
@@ -89,30 +105,39 @@ int main(void) {
     bus_id_t bus = new_bus();
 
     add_bus_inputs(bus, inputs);
-    add_bus_inputs(bus, new_wires(registre(wires_from_bus(bus), set, enable)));
+    add_bus_inputs(bus, new_wires(registre(wires_from_bus(bus), set, enable), BUS_WIDTH));
 
-    set_pin(inputs[0], false);
-    set_pin(inputs[1], false);
-    set_pin(inputs[2], true);
-    set_pin(inputs[3], false);
-    set_pin(inputs[4], false);
-    set_pin(inputs[5], true);
-    set_pin(inputs[6], false);
-    set_pin(inputs[7], true);
+    set_pins(inputs, 234);
     print_bus(bus);
     set_pin(set, true);
     set_pin(set, false);
-    set_pin(inputs[0], false);
-    set_pin(inputs[1], false);
-    set_pin(inputs[2], false);
-    set_pin(inputs[3], false);
-    set_pin(inputs[4], false);
-    set_pin(inputs[5], false);
-    set_pin(inputs[6], false);
-    set_pin(inputs[7], false);
+    set_pins(inputs, 0);
     print_bus(bus);
     set_pin(enable, true);
     print_bus(bus);
+
+    print_ship_stat();
+
+    pin_t pins[4] = {
+        new_pin(),
+        new_pin(),
+        new_pin(),
+        new_pin()
+    };
+
+    wire_id_t* decoded = new_wires(decoder_4x16(pins), 16);
+
+    print_ship_stat();
+
+    set_pin(pins[0], true);
+    set_pin(pins[1], true);
+    set_pin(pins[2], false);
+    set_pin(pins[3], true);
+
+    print_pins(pins, 4);
+    print_pins(decoded, 16);
+
+    print_ship_stat();
 
     arena_free(&arena_ctx);
     return 0;
