@@ -53,3 +53,106 @@ TEST(inverter) {
         cute_assert(get_pin(output[i]) == false);
     }
 }
+
+TEST(ANDer) {
+    pin_t inputA[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputA[i] = new_pin();
+    }
+
+    pin_t inputB[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputB[i] = new_pin();
+    }
+
+    set_pins(inputA, BUS_WIDTH, 85);
+    set_pins(inputB, BUS_WIDTH, 170);
+
+    pin_t* output = new_wires(ANDer(inputA, inputB), BUS_WIDTH);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == false);
+    }
+}
+
+TEST(ORer) {
+    pin_t inputA[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputA[i] = new_pin();
+    }
+
+    pin_t inputB[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputB[i] = new_pin();
+    }
+
+    set_pins(inputA, BUS_WIDTH, 85);
+    set_pins(inputB, BUS_WIDTH, 170);
+
+    pin_t* output = new_wires(ORer(inputA, inputB), BUS_WIDTH);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == true);
+    }
+}
+
+TEST(XORer) {
+    pin_t inputA[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputA[i] = new_pin();
+    }
+
+    pin_t inputB[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputB[i] = new_pin();
+    }
+
+    set_pins(inputA, BUS_WIDTH, 85);
+    set_pins(inputB, BUS_WIDTH, 170);
+
+    pin_t* output = new_wires(XORer(inputA, inputB), BUS_WIDTH);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == true);
+    }
+
+    set_pins(inputA, BUS_WIDTH, 170);
+    set_pins(inputB, BUS_WIDTH, 170);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == false);
+    }
+}
+
+TEST(adder) {
+    pin_t inputA[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputA[i] = new_pin();
+    }
+
+    pin_t inputB[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputB[i] = new_pin();
+    }
+
+    pin_t carry_in = new_pin();
+
+    gate_id_t carry_out;
+
+    set_pins(inputA, BUS_WIDTH, 87);
+    set_pins(inputB, BUS_WIDTH, 168);
+
+    pin_t* output = new_wires(adder(inputA, inputB, carry_in, &carry_out), BUS_WIDTH);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == true);
+    }
+    cute_assert(get_pin(new_wire(carry_out)) == false);
+
+    set_pins(inputA, BUS_WIDTH, 87);
+    set_pins(inputB, BUS_WIDTH, 169);
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == false);
+    }
+    cute_assert(get_pin(new_wire(carry_out)) == true);
+}

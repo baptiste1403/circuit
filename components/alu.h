@@ -96,24 +96,24 @@ gate_id_t* XORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
     return output;
 }
 
-gate_id_t full_add(wire_id_t inputA, wire_id_t inputB, wire_id_t carry_in, wire_id_t* carry_out_ptr) {
+gate_id_t full_add(wire_id_t inputA, wire_id_t inputB, wire_id_t carry_in, gate_id_t* carry_out_ptr) {
     gate_id_t xor1 = xor_gate(inputA, inputB);
     gate_id_t xor2 = xor_gate(new_wire(xor1), carry_in);
-    *carry_out_ptr = or_gate(new_wire(and_gate(xor1, carry_in)), new_wire(and_gate(inputA, inputB)));
+    *carry_out_ptr = or_gate(new_wire(and_gate(new_wire(xor1), carry_in)), new_wire(and_gate(inputA, inputB)));
     return xor2;
 }
 
-gate_id_t* adder(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH], wire_id_t carry_in, wire_id_t* carry_out_ptr) {
+gate_id_t* adder(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH], wire_id_t carry_in, gate_id_t* carry_out_ptr) {
     gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
-    wire_id_t carry_out;
+    gate_id_t carry_out;
     output[0] = full_add(inputsA[0], inputsB[0], carry_in, &carry_out);
-    output[1] = full_add(inputsA[1], inputsB[1], carry_out, &carry_out);
-    output[2] = full_add(inputsA[2], inputsB[2], carry_out, &carry_out);
-    output[3] = full_add(inputsA[3], inputsB[3], carry_out, &carry_out);
-    output[4] = full_add(inputsA[4], inputsB[4], carry_out, &carry_out);
-    output[5] = full_add(inputsA[5], inputsB[5], carry_out, &carry_out);
-    output[6] = full_add(inputsA[6], inputsB[6], carry_out, &carry_out);
-    output[7] = full_add(inputsA[7], inputsB[7], carry_out, &carry_out);
+    output[1] = full_add(inputsA[1], inputsB[1], new_wire(carry_out), &carry_out);
+    output[2] = full_add(inputsA[2], inputsB[2], new_wire(carry_out), &carry_out);
+    output[3] = full_add(inputsA[3], inputsB[3], new_wire(carry_out), &carry_out);
+    output[4] = full_add(inputsA[4], inputsB[4], new_wire(carry_out), &carry_out);
+    output[5] = full_add(inputsA[5], inputsB[5], new_wire(carry_out), &carry_out);
+    output[6] = full_add(inputsA[6], inputsB[6], new_wire(carry_out), &carry_out);
+    output[7] = full_add(inputsA[7], inputsB[7], new_wire(carry_out), &carry_out);
     *carry_out_ptr = carry_out;
     return output;
 }
