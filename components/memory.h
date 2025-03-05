@@ -23,7 +23,7 @@ gate_id_t bit_memory(wire_id_t in, wire_id_t set) {
 }
 
 gate_id_t* memory(wire_id_t inputs[BUS_WIDTH], wire_id_t set) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
 
     for(size_t i = 0; i < BUS_WIDTH; i++) {
         output[i] = bit_memory(inputs[i], set);

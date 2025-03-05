@@ -45,7 +45,7 @@ gate_id_t* l_shifter(wire_id_t inputs[BUS_WIDTH], wire_id_t shift_in, gate_id_t*
 }
 
 gate_id_t* inverter(wire_id_t inputs[BUS_WIDTH]) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
     output[0] = not_gate(inputs[0]);
     output[1] = not_gate(inputs[1]);
     output[2] = not_gate(inputs[2]);
@@ -58,7 +58,7 @@ gate_id_t* inverter(wire_id_t inputs[BUS_WIDTH]) {
 }
 
 gate_id_t* ANDer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
     output[0] = and_gate(inputsA[0], inputsB[0]);
     output[1] = and_gate(inputsA[1], inputsB[1]);
     output[2] = and_gate(inputsA[2], inputsB[2]);
@@ -71,7 +71,7 @@ gate_id_t* ANDer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
 }
 
 gate_id_t* ORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
     output[0] = or_gate(inputsA[0], inputsB[0]);
     output[1] = or_gate(inputsA[1], inputsB[1]);
     output[2] = or_gate(inputsA[2], inputsB[2]);
@@ -84,7 +84,7 @@ gate_id_t* ORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
 }
 
 gate_id_t* XORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
     output[0] = xor_gate(inputsA[0], inputsB[0]);
     output[1] = xor_gate(inputsA[1], inputsB[1]);
     output[2] = xor_gate(inputsA[2], inputsB[2]);
@@ -104,7 +104,7 @@ gate_id_t full_add(wire_id_t inputA, wire_id_t inputB, wire_id_t carry_in, wire_
 }
 
 gate_id_t* adder(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH], wire_id_t carry_in, wire_id_t* carry_out_ptr) {
-    gate_id_t* output = (gate_id_t*)arena_calloc(&arena_ctx, BUS_WIDTH, sizeof(gate_id_t));
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
     wire_id_t carry_out;
     output[0] = full_add(inputsA[0], inputsB[0], carry_in, &carry_out);
     output[1] = full_add(inputsA[1], inputsB[1], carry_out, &carry_out);
