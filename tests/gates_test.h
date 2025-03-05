@@ -160,6 +160,33 @@ TEST(or_gate) {
     cute_assert(get_pin(out) == true);
 }
 
+TEST(or_gate_3) {
+    pin_t pinA = new_pin();
+    pin_t pinB = new_pin();
+    pin_t pinC = new_pin();
+    pin_t out = new_wire(or_gate_3(pinA, pinB, pinC));
+
+    set_pin(pinA, false);
+    set_pin(pinB, false);
+    set_pin(pinC, false);
+    cute_assert(get_pin(out) == false);
+
+    set_pin(pinA, true);
+    set_pin(pinB, false);
+    set_pin(pinC, false);
+    cute_assert(get_pin(out) == true);
+
+    set_pin(pinA, true);
+    set_pin(pinB, true);
+    set_pin(pinC, false);
+    cute_assert(get_pin(out) == true);
+
+    set_pin(pinA, true);
+    set_pin(pinB, true);
+    set_pin(pinC, true);
+    cute_assert(get_pin(out) == true);
+}
+
 TEST(xor_gate) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();

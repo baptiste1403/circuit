@@ -13,6 +13,24 @@ gate_id_t* enabler(wire_id_t inputs[BUS_WIDTH], wire_id_t enable) {
     return output;
 }
 
+gate_id_t* decoder_3x8(wire_id_t inputs[3]) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, 8, sizeof(gate_id_t));
+    wire_id_t inverted_inputs[3] = {
+        new_wire(not_gate(inputs[0])),
+        new_wire(not_gate(inputs[1])),
+        new_wire(not_gate(inputs[2]))
+    };
+    output[0] = and_gate_3(inverted_inputs[2], inverted_inputs[1], inverted_inputs[0]);
+    output[1] = and_gate_3(inverted_inputs[2], inverted_inputs[1], inputs[0]);
+    output[2] = and_gate_3(inverted_inputs[2], inputs[1], inverted_inputs[0]);
+    output[3] = and_gate_3(inverted_inputs[2], inputs[1], inputs[0]);
+    output[4] = and_gate_3(inputs[2], inverted_inputs[1], inverted_inputs[0]);
+    output[5] = and_gate_3(inputs[2], inverted_inputs[1], inputs[0]);
+    output[6] = and_gate_3(inputs[2], inputs[1], inverted_inputs[0]);
+    output[7] = and_gate_3(inputs[2], inputs[1], inputs[0]);
+    return output;
+}
+
 gate_id_t* decoder_4x16(wire_id_t inputs[4]) {
     gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, 16, sizeof(gate_id_t));
     wire_id_t inverted_inputs[4] = {

@@ -152,4 +152,38 @@ gate_id_t zero(wire_id_t inputs[BUS_WIDTH]) {
     return not_gate(new_wire(or_gate_8(inputs)));
 }
 
+bus_id_t alu(bus_id_t busA, bus_id_t busB, wire_id_t carry_in, wire_id_t op[3], gate_id_t* larger_ptr, gate_id_t* equal_ptr, gate_id_t* zero_ptr, gate_id_t* carry_out_ptr) {
+    wire_id_t* xorer = new_wires(XORer_comparator(wires_from_bus(busA), wires_from_bus(busB), equal_ptr, larger_ptr), BUS_WIDTH);
+    wire_id_t* orer = new_wires(ORer(wires_from_bus(busA), wires_from_bus(busB)), BUS_WIDTH);
+    wire_id_t* ander = new_wires(ANDer(wires_from_bus(busA), wires_from_bus(busB)), BUS_WIDTH);
+    wire_id_t* invert = new_wires(inverter(wires_from_bus(busA)), BUS_WIDTH);
+
+    gate_id_t carry_out_shl;
+    gate_id_t carry_out_shr;
+    gate_id_t carry_out_adder;
+
+    wire_id_t* shl = new_wires(l_shifter(wires_from_bus(busA), carry_in, &carry_out_shl), BUS_WIDTH);
+    wire_id_t* shr = new_wires(r_shifter(wires_from_bus(busA), carry_in, &carry_out_shr), BUS_WIDTH);
+    wire_id_t* add = new_wires(adder(wires_from_bus(busA), wires_from_bus(busB), carry_in, &carry_out_adder), BUS_WIDTH);
+
+    bus_id_t bus_out = new_bus();
+
+    *zero_ptr = zero(wires_from_bus(bus_out));
+
+    wire_id_t* decoder = new_wires(decoder_3x8(op), BUS_WIDTH);
+    add_bus_inputs(bus_out, new_wires(enabler(add, decoder[0]), BUS_WIDTH));
+    add_bus_inputs(bus_out, new_wires(enabler(shr, decoder[1]), BUS_WIDTH));
+    add_bus_inputs(bus_out, new_wires(enabler(shl, decoder[2]), BUS_WIDTH));
+    add_bus_inputs(bus_out, new_wires(enabler(invert, decoder[3]), BUS_WIDTH));
+    add_bus_inputs(bus_out, new_wires(enabler(ander, decoder[4]), BUS_WIDTH));
+    add_bus_inputs(bus_out, new_wires(enabler(orer, decoder[5]), BUS_WIDTH));
+    add_bus_inputs(bus_out, new_wires(enabler(xorer, decoder[6]), BUS_WIDTH));
+
+    *carry_out_ptr = or_gate_3(new_wire(and_gate(new_wire(carry_out_adder), decoder[0])),
+                              new_wire(and_gate(new_wire(carry_out_shr), decoder[1])),
+                              new_wire(and_gate(new_wire(carry_out_shl), decoder[2])));
+    
+    return bus_out;
+}
+
 #endif // ALU_H

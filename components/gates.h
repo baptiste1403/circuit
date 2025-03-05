@@ -26,6 +26,11 @@ gate_id_t or_gate(wire_id_t inA, wire_id_t inB) {
     return nand_gate(new_wire(not_gate(inA)), new_wire(not_gate(inB)));
 }
 
+gate_id_t or_gate_3(wire_id_t inA, wire_id_t inB, wire_id_t inC) {
+    gate_id_t gate1 = or_gate(inA, inB);
+    return or_gate(new_wire(gate1), inC);
+}
+
 gate_id_t or_gate_8(wire_id_t input[8]) {
     gate_id_t gate1 = or_gate(input[0], input[1]);
     gate_id_t gate2 = or_gate(new_wire(gate1), input[2]);

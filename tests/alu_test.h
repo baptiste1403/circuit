@@ -214,3 +214,34 @@ TEST(zero) {
         cute_assert(get_pin(out) == false);
     }
 }
+
+TEST(ALU) {
+
+    bus_id_t busA = new_bus();
+    bus_id_t busB = new_bus();
+
+    pin_t inA[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inA[i] = new_pin();
+    }
+    pin_t inB[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inB[i] = new_pin();
+    }
+
+    add_bus_inputs(busA, inA);
+    add_bus_inputs(busB, inB);
+
+    set_pins(inA, BUS_WIDTH, 0);
+
+    pin_t carry_in = new_pin();
+    pin_t op[3] = {new_pin(), new_pin(), new_pin()}; 
+    set_pins(op, 3, 3);
+
+    gate_id_t larger;
+    gate_id_t equal;
+    gate_id_t zero;
+    gate_id_t carry_out;
+
+    bus_id_t out_bus = alu(busA, busB, carry_in, op, &larger, &equal, &zero, &carry_out);
+}
