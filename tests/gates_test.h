@@ -123,6 +123,21 @@ TEST(and_gate_4) {
 
 }
 
+TEST(and_gate_8) {
+    pin_t input[8];
+    for(size_t i = 0; i < 8; i++) {
+        input[i] = new_pin();
+    }
+
+    pin_t out = new_wire(or_gate_8(input));
+
+    cute_assert(get_pin(out) == false);
+    for(size_t i = 1; i < 255; i++) {
+        set_pins(input, 8, i);
+        cute_assert(get_pin(out) == true);
+    }
+}
+
 TEST(or_gate) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();

@@ -124,6 +124,49 @@ TEST(XORer) {
     }
 }
 
+TEST(XORer_comparator) {
+    pin_t inputA[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputA[i] = new_pin();
+    }
+
+    pin_t inputB[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputB[i] = new_pin();
+    }
+
+    gate_id_t equal;
+    gate_id_t larger;
+
+    set_pins(inputA, BUS_WIDTH, 85);
+    set_pins(inputB, BUS_WIDTH, 170);
+
+    pin_t* output = new_wires(XORer_comparator(inputA, inputB, &equal, &larger), BUS_WIDTH);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == true);
+    }
+    cute_assert(get_pin(new_wire(equal)) == false);
+    cute_assert(get_pin(new_wire(larger)) == false);
+
+    set_pins(inputA, BUS_WIDTH, 170);
+    set_pins(inputB, BUS_WIDTH, 170);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == false);
+    }
+    cute_assert(get_pin(new_wire(equal)) == true);
+
+    set_pins(inputA, BUS_WIDTH, 170);
+    set_pins(inputB, BUS_WIDTH, 85);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(output[i]) == true);
+    }
+    cute_assert(get_pin(new_wire(equal)) == false);
+    cute_assert(get_pin(new_wire(larger)) == true);
+}
+
 TEST(adder) {
     pin_t inputA[BUS_WIDTH];
     for(size_t i = 0; i < BUS_WIDTH; i++) {
@@ -155,4 +198,19 @@ TEST(adder) {
         cute_assert(get_pin(output[i]) == false);
     }
     cute_assert(get_pin(new_wire(carry_out)) == true);
+}
+
+TEST(zero) {
+    pin_t input[8];
+    for(size_t i = 0; i < 8; i++) {
+        input[i] = new_pin();
+    }
+
+    pin_t out = new_wire(zero(input));
+
+    cute_assert(get_pin(out) == true);
+    for(size_t i = 1; i < 255; i++) {
+        set_pins(input, 8, i);
+        cute_assert(get_pin(out) == false);
+    }
 }

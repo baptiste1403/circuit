@@ -43,7 +43,7 @@ void set_pin(wire_id_t pin, bool value) {
 }
 
 void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value) {
-    unsigned char mask = 1;
+    long unsigned mask = 1;
     for(size_t i = 0; i < nb_pins; i++) {
         set_pin(wire_ids[i], (((mask << i) & value) > 0) ? true : false);
     }

@@ -96,6 +96,36 @@ gate_id_t* XORer(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH]) {
     return output;
 }
 
+gate_id_t XORer_comparator_bit(wire_id_t inA, wire_id_t inB, wire_id_t equal, wire_id_t larger, gate_id_t* equal_ptr, gate_id_t* larger_ptr) {
+    gate_id_t xor_out = xor_gate(inA, inB);
+    *equal_ptr = and_gate(new_wire(not_gate(new_wire(xor_out))), equal);
+    *larger_ptr = or_gate(new_wire(and_gate_3(new_wire(xor_out), inA, equal)), larger);
+    return xor_out;
+}
+
+gate_id_t* XORer_comparator(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH], gate_id_t* equal_ptr, gate_id_t* larger_ptr) {
+    gate_id_t* output = (gate_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(gate_id_t));
+    pin_t one = new_pin();
+    set_pin(one, true);
+    pin_t zero = new_pin();
+    set_pin(zero, false);
+
+    gate_id_t equal;
+    gate_id_t larger;
+
+    output[7] = XORer_comparator_bit(inputsA[7], inputsB[7], one, zero, &equal, &larger);
+    output[6] = XORer_comparator_bit(inputsA[6], inputsB[6], new_wire(equal), new_wire(larger), &equal, &larger);
+    output[5] = XORer_comparator_bit(inputsA[5], inputsB[5], new_wire(equal), new_wire(larger), &equal, &larger);
+    output[4] = XORer_comparator_bit(inputsA[4], inputsB[4], new_wire(equal), new_wire(larger), &equal, &larger);
+    output[3] = XORer_comparator_bit(inputsA[3], inputsB[3], new_wire(equal), new_wire(larger), &equal, &larger);
+    output[2] = XORer_comparator_bit(inputsA[2], inputsB[2], new_wire(equal), new_wire(larger), &equal, &larger);
+    output[1] = XORer_comparator_bit(inputsA[1], inputsB[1], new_wire(equal), new_wire(larger), &equal, &larger);
+    output[0] = XORer_comparator_bit(inputsA[0], inputsB[0], new_wire(equal), new_wire(larger), &equal, &larger);
+    *equal_ptr = equal;
+    *larger_ptr = larger;
+    return output;
+}
+
 gate_id_t full_add(wire_id_t inputA, wire_id_t inputB, wire_id_t carry_in, gate_id_t* carry_out_ptr) {
     gate_id_t xor1 = xor_gate(inputA, inputB);
     gate_id_t xor2 = xor_gate(new_wire(xor1), carry_in);
@@ -116,6 +146,10 @@ gate_id_t* adder(wire_id_t inputsA[BUS_WIDTH], wire_id_t inputsB[BUS_WIDTH], wir
     output[7] = full_add(inputsA[7], inputsB[7], new_wire(carry_out), &carry_out);
     *carry_out_ptr = carry_out;
     return output;
+}
+
+gate_id_t zero(wire_id_t inputs[BUS_WIDTH]) {
+    return not_gate(new_wire(or_gate_8(inputs)));
 }
 
 #endif // ALU_H
