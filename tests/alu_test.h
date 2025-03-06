@@ -1,7 +1,6 @@
 #include "circuit.h"
 #include "alu.h"
 #include "cutest.h"
-#include "misc.h"
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -11,16 +10,16 @@ TEST(r_shifter) {
         input[i] = new_pin();
     }
 
-    gate_id_t shift_out_ptr;
+    wire_id_t shift_out_ptr;
 
     set_pins(input, BUS_WIDTH, 255);
-    pin_t* output = new_wires(r_shifter(input, NO_WIRE, &shift_out_ptr), BUS_WIDTH);
+    pin_t* output = r_shifter(input, NO_WIRE, &shift_out_ptr);
 
     for(size_t i = 1; i < BUS_WIDTH-1; i++) {
         cute_assert(get_pin(output[i]) == true);
     }
     cute_assert(get_pin(output[BUS_WIDTH-1]) == false);
-    cute_assert(get_pin(new_wire(shift_out_ptr)) == true);
+    cute_assert(get_pin(shift_out_ptr) == true);
 }
 
 TEST(l_shifter) {
@@ -29,12 +28,12 @@ TEST(l_shifter) {
         input[i] = new_pin();
     }
 
-    gate_id_t shift_out_ptr;
+    wire_id_t shift_out_ptr;
 
     set_pins(input, BUS_WIDTH, 255);
-    pin_t* output = new_wires(l_shifter(input, NO_WIRE, &shift_out_ptr), BUS_WIDTH);
+    pin_t* output = l_shifter(input, NO_WIRE, &shift_out_ptr);
 
-    cute_assert(get_pin(new_wire(shift_out_ptr)) == true);
+    cute_assert(get_pin(shift_out_ptr) == true);
     cute_assert(get_pin(output[0]) == false);
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == true);
@@ -48,7 +47,7 @@ TEST(inverter) {
     }
 
     set_pins(input, BUS_WIDTH, 255);
-    pin_t* output = new_wires(inverter(input), BUS_WIDTH);
+    pin_t* output = inverter(input);
 
     
     for(size_t i = 1; i < BUS_WIDTH; i++) {
@@ -70,7 +69,7 @@ TEST(ANDer) {
     set_pins(inputA, BUS_WIDTH, 85);
     set_pins(inputB, BUS_WIDTH, 170);
 
-    pin_t* output = new_wires(ANDer(inputA, inputB), BUS_WIDTH);
+    pin_t* output = ANDer(inputA, inputB);
 
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == false);
@@ -91,7 +90,7 @@ TEST(ORer) {
     set_pins(inputA, BUS_WIDTH, 85);
     set_pins(inputB, BUS_WIDTH, 170);
 
-    pin_t* output = new_wires(ORer(inputA, inputB), BUS_WIDTH);
+    pin_t* output = ORer(inputA, inputB);
 
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == true);
@@ -112,7 +111,7 @@ TEST(XORer) {
     set_pins(inputA, BUS_WIDTH, 85);
     set_pins(inputB, BUS_WIDTH, 170);
 
-    pin_t* output = new_wires(XORer(inputA, inputB), BUS_WIDTH);
+    pin_t* output = XORer(inputA, inputB);
 
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == true);
@@ -137,19 +136,19 @@ TEST(XORer_comparator) {
         inputB[i] = new_pin();
     }
 
-    gate_id_t equal;
-    gate_id_t larger;
+    wire_id_t equal;
+    wire_id_t larger;
 
     set_pins(inputA, BUS_WIDTH, 85);
     set_pins(inputB, BUS_WIDTH, 170);
 
-    pin_t* output = new_wires(XORer_comparator(inputA, inputB, &equal, &larger), BUS_WIDTH);
+    pin_t* output = XORer_comparator(inputA, inputB, &equal, &larger);
 
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == true);
     }
-    cute_assert(get_pin(new_wire(equal)) == false);
-    cute_assert(get_pin(new_wire(larger)) == false);
+    cute_assert(get_pin(equal) == false);
+    cute_assert(get_pin(larger) == false);
 
     set_pins(inputA, BUS_WIDTH, 170);
     set_pins(inputB, BUS_WIDTH, 170);
@@ -157,7 +156,7 @@ TEST(XORer_comparator) {
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == false);
     }
-    cute_assert(get_pin(new_wire(equal)) == true);
+    cute_assert(get_pin(equal) == true);
 
     set_pins(inputA, BUS_WIDTH, 170);
     set_pins(inputB, BUS_WIDTH, 85);
@@ -165,8 +164,8 @@ TEST(XORer_comparator) {
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == true);
     }
-    cute_assert(get_pin(new_wire(equal)) == false);
-    cute_assert(get_pin(new_wire(larger)) == true);
+    cute_assert(get_pin(equal) == false);
+    cute_assert(get_pin(larger) == true);
 }
 
 TEST(adder) {
@@ -182,24 +181,24 @@ TEST(adder) {
 
     pin_t carry_in = new_pin();
 
-    gate_id_t carry_out;
+    wire_id_t carry_out;
 
     set_pins(inputA, BUS_WIDTH, 87);
     set_pins(inputB, BUS_WIDTH, 168);
 
-    pin_t* output = new_wires(adder(inputA, inputB, carry_in, &carry_out), BUS_WIDTH);
+    pin_t* output = adder(inputA, inputB, carry_in, &carry_out);
 
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == true);
     }
-    cute_assert(get_pin(new_wire(carry_out)) == false);
+    cute_assert(get_pin(carry_out) == false);
 
     set_pins(inputA, BUS_WIDTH, 87);
     set_pins(inputB, BUS_WIDTH, 169);
     for(size_t i = 1; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(output[i]) == false);
     }
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 }
 
 TEST(zero) {
@@ -208,7 +207,7 @@ TEST(zero) {
         input[i] = new_pin();
     }
 
-    pin_t out = new_wire(zero(input));
+    pin_t out = zero(input);
 
     cute_assert(get_pin(out) == true);
     for(size_t i = 1; i < 255; i++) {
@@ -237,10 +236,10 @@ TEST(ALU) {
     pin_t carry_in = new_pin();
     pin_t op[3] = {new_pin(), new_pin(), new_pin()};
 
-    gate_id_t larger;
-    gate_id_t equal;
-    gate_id_t zero;
-    gate_id_t carry_out;
+    wire_id_t larger;
+    wire_id_t equal;
+    wire_id_t zero;
+    wire_id_t carry_out;
 
     bus_id_t out_bus = alu(busA, busB, carry_in, op, &larger, &equal, &zero, &carry_out);
 
@@ -255,7 +254,7 @@ TEST(ALU) {
     for(size_t i = 0; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(out[i]) == true);
     }
-    cute_assert(get_pin(new_wire(carry_out)) == false);
+    cute_assert(get_pin(carry_out) == false);
 
     set_pins(inA, BUS_WIDTH, 200);
     set_pins(inB, BUS_WIDTH, 56);
@@ -263,7 +262,7 @@ TEST(ALU) {
     for(size_t i = 0; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(out[i]) == false);
     }
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 
     set_pins(inA, BUS_WIDTH, 200);
     set_pins(inB, BUS_WIDTH, 55);
@@ -272,7 +271,7 @@ TEST(ALU) {
     for(size_t i = 0; i < BUS_WIDTH; i++) {
         cute_assert(get_pin(out[i]) == false);
     }
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 
     // SHR
 
@@ -284,7 +283,7 @@ TEST(ALU) {
         cute_assert(get_pin(out[i]) == true);
     }
     cute_assert(get_pin(out[7]) == false);
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 
     set_pins(inA, BUS_WIDTH, 255);
     set_pin(carry_in, true);
@@ -293,7 +292,7 @@ TEST(ALU) {
         cute_assert(get_pin(out[i]) == true);
     }
     cute_assert(get_pin(out[7]) == true);
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 
     // SHL
 
@@ -305,7 +304,7 @@ TEST(ALU) {
         cute_assert(get_pin(out[i]) == true);
     }
     cute_assert(get_pin(out[0]) == false);
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 
     set_pins(inA, BUS_WIDTH, 255);
     set_pin(carry_in, true);
@@ -314,7 +313,7 @@ TEST(ALU) {
         cute_assert(get_pin(out[i]) == true);
     }
     cute_assert(get_pin(out[0]) == true);
-    cute_assert(get_pin(new_wire(carry_out)) == true);
+    cute_assert(get_pin(carry_out) == true);
 
     // INVERTER
 
@@ -373,21 +372,21 @@ TEST(ALU) {
 
     set_pins(inA, BUS_WIDTH, 85);
     set_pins(inB, BUS_WIDTH, 170);
-    cute_assert(get_pin(new_wire(larger)) == false);
-    cute_assert(get_pin(new_wire(equal)) == false);
+    cute_assert(get_pin(larger) == false);
+    cute_assert(get_pin(equal) == false);
 
     set_pins(inA, BUS_WIDTH, 170);
     set_pins(inB, BUS_WIDTH, 170);
-    cute_assert(get_pin(new_wire(equal)) == true);
+    cute_assert(get_pin(equal) == true);
 
     set_pins(inA, BUS_WIDTH, 200);
     set_pins(inB, BUS_WIDTH, 170);
-    cute_assert(get_pin(new_wire(larger)) == true);
-    cute_assert(get_pin(new_wire(equal)) == false);
+    cute_assert(get_pin(larger) == true);
+    cute_assert(get_pin(equal) == false);
 
     set_pins(inA, BUS_WIDTH, 0);
     set_pins(inB, BUS_WIDTH, 0);
 
-    cute_assert(get_pin(new_wire(equal)) == true);
-    cute_assert(get_pin(new_wire(zero)) == true);
+    cute_assert(get_pin(equal) == true);
+    cute_assert(get_pin(zero) == true);
 }

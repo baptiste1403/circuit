@@ -7,7 +7,7 @@ TEST(bit_memory) {
     pin_t in = new_pin();
     pin_t set = new_pin();
 
-    pin_t out = new_wire(bit_memory(in, set));
+    pin_t out = bit_memory(in, set);
 
     set_pin(in, false);
     set_pin(set, false);
@@ -30,7 +30,7 @@ TEST(memory) {
     }
     pin_t set = new_pin();
 
-    pin_t* out = new_wires(memory(in, set), BUS_WIDTH);
+    pin_t* out = memory(in, set);
 
     set_pins(in, BUS_WIDTH, 255);
     set_pin(set, false);
@@ -64,7 +64,7 @@ TEST(registre) {
     pin_t set = new_pin();
     pin_t enable = new_pin();
 
-    pin_t* out = new_wires(registre(in, set, enable), BUS_WIDTH);
+    pin_t* out = registre(in, set, enable);
 
     set_pin(enable, true);
     set_pins(in, BUS_WIDTH, 255);

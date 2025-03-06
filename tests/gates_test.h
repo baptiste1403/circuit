@@ -5,7 +5,7 @@
 TEST(nand_gate) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();
-    pin_t out = new_wire(nand_gate(pinA, pinB));
+    pin_t out = nand_gate(pinA, pinB);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
@@ -26,7 +26,7 @@ TEST(nand_gate) {
 
 TEST(not_gate) {
     pin_t pin = new_pin();
-    pin_t out = new_wire(not_gate(pin));
+    pin_t out = not_gate(pin);
 
     set_pin(pin, false);
     cute_assert(get_pin(out) == true);
@@ -38,7 +38,7 @@ TEST(not_gate) {
 TEST(and_gate) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();
-    pin_t out = new_wire(and_gate(pinA, pinB));
+    pin_t out = and_gate(pinA, pinB);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
@@ -61,7 +61,7 @@ TEST(and_gate_3) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();
     pin_t pinC = new_pin();
-    pin_t out = new_wire(and_gate_3(pinA, pinB, pinC));
+    pin_t out = and_gate_3(pinA, pinB, pinC);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
@@ -89,7 +89,7 @@ TEST(and_gate_4) {
     pin_t pinB = new_pin();
     pin_t pinC = new_pin();
     pin_t pinD = new_pin();
-    pin_t out = new_wire(and_gate_4(pinA, pinB, pinC, pinD));
+    pin_t out = and_gate_4(pinA, pinB, pinC, pinD);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
@@ -129,7 +129,7 @@ TEST(and_gate_8) {
         input[i] = new_pin();
     }
 
-    pin_t out = new_wire(or_gate_8(input));
+    pin_t out = or_gate_8(input);
 
     cute_assert(get_pin(out) == false);
     for(size_t i = 1; i < 255; i++) {
@@ -141,7 +141,7 @@ TEST(and_gate_8) {
 TEST(or_gate) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();
-    pin_t out = new_wire(or_gate(pinA, pinB));
+    pin_t out = or_gate(pinA, pinB);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
@@ -164,7 +164,7 @@ TEST(or_gate_3) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();
     pin_t pinC = new_pin();
-    pin_t out = new_wire(or_gate_3(pinA, pinB, pinC));
+    pin_t out = or_gate_3(pinA, pinB, pinC);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
@@ -190,7 +190,7 @@ TEST(or_gate_3) {
 TEST(xor_gate) {
     pin_t pinA = new_pin();
     pin_t pinB = new_pin();
-    pin_t out = new_wire(xor_gate(pinA, pinB));
+    pin_t out = xor_gate(pinA, pinB);
 
     set_pin(pinA, false);
     set_pin(pinB, false);
