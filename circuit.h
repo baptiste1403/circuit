@@ -86,17 +86,13 @@ typedef struct {
 
 typedef wire_id_t pin_t;
 
-wire_id_t new_wire(gate_id_t input);
-wire_id_t* new_wires(gate_id_t* gates, size_t gates_size);
-gate_id_t nand_gate(wire_id_t inA, wire_id_t inB);
+wire_id_t nand_gate(wire_id_t inA, wire_id_t inB);
 pin_t new_pin(void);
 void set_pin(wire_id_t pin, bool value);
 void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value);
 bool get_pin(wire_id_t pin);
-void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire);
-void connect_gate(gate_id_t output, input_type_t input_num, gate_id_t input);
-void set_wire_input(wire_id_t wire, gate_id_t gate);
-void set_wires_inputs(wire_id_t wires[BUS_WIDTH], gate_id_t gates[BUS_WIDTH]);
+void set_gate_input(wire_id_t gate, input_type_t input_num, wire_id_t wire);
+void connect_gate(wire_id_t output, input_type_t input_num, wire_id_t input);
 bus_id_t new_bus(void);
 void add_bus_input(bus_id_t bus, size_t wire_num, wire_id_t wire);
 void add_bus_inputs(bus_id_t bus, wire_id_t wires[BUS_WIDTH]);

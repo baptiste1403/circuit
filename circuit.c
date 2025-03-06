@@ -22,14 +22,14 @@ wire_id_t* new_wires(gate_id_t* gates, size_t gates_size) {
     return output;
 }
 
-gate_id_t nand_gate(wire_id_t inA, wire_id_t inB) {
+wire_id_t nand_gate(wire_id_t inA, wire_id_t inB) {
     gate_t gate = {0};
     gate.inputs[0] = inA;
     gate.inputs[1] = inB;
     gate.output = true;
     arena_da_append(&CIRCUIT_ARENA_CONTEXT, &gates, gate);
     simulate();
-    return gates.count-1;
+    return new_wire(gates.count-1);
 }
 
 pin_t new_pin(void) {
@@ -53,13 +53,15 @@ bool get_pin(wire_id_t pin) {
     return wires.items[pin.value].value;
 }
 
-void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire) {
-    gates.items[gate].inputs[input_num] = wire;
+void set_gate_input(wire_id_t gate, input_type_t input_num, wire_id_t wire) {
+    assert(gate.value != NO_INPUT);
+    gate_id_t gate_id = wires.items[gate.value].input;
+    gates.items[gate_id].inputs[input_num] = wire;
     simulate();
 }
 
-void connect_gate(gate_id_t output, input_type_t input_num, gate_id_t input) {
-    set_gate_input(input, input_num, new_wire(output));
+void connect_gate(wire_id_t output, input_type_t input_num, wire_id_t input) {
+    set_gate_input(input, input_num, output);
 }
 
 void set_wire_input(wire_id_t wire, gate_id_t gate) {
