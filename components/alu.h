@@ -171,13 +171,28 @@ bus_id_t alu(bus_id_t busA, bus_id_t busB, wire_id_t carry_in, wire_id_t op[3], 
     *zero_ptr = zero(wires_from_bus(bus_out));
 
     wire_id_t* decoder = new_wires(decoder_3x8(op), BUS_WIDTH);
-    add_bus_inputs(bus_out, new_wires(enabler(add, decoder[0]), BUS_WIDTH));
-    add_bus_inputs(bus_out, new_wires(enabler(shr, decoder[1]), BUS_WIDTH));
-    add_bus_inputs(bus_out, new_wires(enabler(shl, decoder[2]), BUS_WIDTH));
-    add_bus_inputs(bus_out, new_wires(enabler(invert, decoder[3]), BUS_WIDTH));
-    add_bus_inputs(bus_out, new_wires(enabler(ander, decoder[4]), BUS_WIDTH));
-    add_bus_inputs(bus_out, new_wires(enabler(orer, decoder[5]), BUS_WIDTH));
-    add_bus_inputs(bus_out, new_wires(enabler(xorer, decoder[6]), BUS_WIDTH));
+
+    wire_id_t* e_add = new_wires(enabler(add, decoder[0]), BUS_WIDTH);
+    wire_id_t* e_shr = new_wires(enabler(shr, decoder[1]), BUS_WIDTH);
+    wire_id_t* e_shl = new_wires(enabler(shl, decoder[2]), BUS_WIDTH);
+    wire_id_t* e_invert = new_wires(enabler(invert, decoder[3]), BUS_WIDTH);
+    wire_id_t* e_ander = new_wires(enabler(ander, decoder[4]), BUS_WIDTH);
+    wire_id_t* e_orer = new_wires(enabler(orer, decoder[5]), BUS_WIDTH);
+    wire_id_t* e_xorer = new_wires(enabler(xorer, decoder[6]), BUS_WIDTH);
+
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        wire_id_t or_gate_in[BUS_WIDTH] = {
+            e_add[i],
+            e_shr[i],
+            e_shl[i],
+            e_invert[i],
+            e_ander[i],
+            e_orer[i],
+            e_xorer[i],
+            NO_INPUT
+        };
+        add_bus_input(bus_out, i, new_wire(or_gate_8(or_gate_in)));
+    }
 
     *carry_out_ptr = or_gate_3(new_wire(and_gate(new_wire(carry_out_adder), decoder[0])),
                               new_wire(and_gate(new_wire(carry_out_shr), decoder[1])),
