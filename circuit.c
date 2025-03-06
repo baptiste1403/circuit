@@ -1,8 +1,11 @@
 #include "circuit.h"
+#include "arena.h"
 
 static gates_t gates = {0};
 static wires_t wires = {0};
 static buses_t buses = {0};
+
+static watches_t watches = {0};
 
 void simulate(void);
 
@@ -51,6 +54,16 @@ void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value) {
 
 bool get_pin(wire_id_t pin) {
     return wires.items[pin.value].value;
+}
+
+unsigned long get_pins(wire_id_t* pins, size_t nb_pins) {
+    unsigned long res = 0;
+    for (size_t i = 0; i < nb_pins; i++) {
+        if(get_pin(pins[i])) {
+            res |= 1 << i;
+        }
+    }
+    return res;
 }
 
 void set_gate_input(wire_id_t gate, input_type_t input_num, wire_id_t wire) {
@@ -106,6 +119,16 @@ wire_id_t* wires_from_bus(bus_id_t bus) {
     return output;
 }
 
+void add_watch(wire_id_t wire, const char* name) {
+    watch_t watch = {
+        .name = name,
+        .id = wire,
+        .value = false,
+        .clock_init = false
+    };
+    arena_da_append(&CIRCUIT_ARENA_CONTEXT, &watches, watch);
+}
+
 void update_buses(void) {
     for(size_t i = 0; i < buses.count; i++) {
         for(size_t j = 0; j < BUS_WIDTH; j++) {
@@ -148,10 +171,28 @@ bool update_gates(void) {
     return stable;
 }
 
+void trigger_watches(void) {
+    clock_t end = clock();
+    for(size_t i = 0; i < watches.count; i++) {
+        if(get_pin(watches.items[i].id) != watches.items[i].value) {
+            if(watches.items[i].clock_init) {
+                double elapsed_time = (double)(end - watches.items[i].time) / (double)CLOCKS_PER_SEC;
+                printf("watch \"%s\" changed (%d -> %d) | time since last update : %f sec\n", watches.items[i].name, watches.items[i].value, get_pin(watches.items[i].id), elapsed_time);
+            } else {
+                printf("watch \"%s\" changed (%d -> %d)\n", watches.items[i].name, watches.items[i].value, get_pin(watches.items[i].id));
+            }
+            watches.items[i].value = get_pin(watches.items[i].id);
+            watches.items[i].clock_init = true;
+            watches.items[i].time = end;
+        }
+    }
+}
+
 void simulate(void) {
     do {
         update_wires();
         update_buses();
+        trigger_watches();
     } while(!update_gates());
 }
 
@@ -171,6 +212,27 @@ void print_bus(bus_id_t bus) {
         printf("%d ", new_val);
     }
     printf("\n");
+}
+
+unsigned long get_bus(bus_id_t bus) {
+    unsigned long res = 0;
+    for(ssize_t i = BUS_WIDTH-1; i >= 0; i--) {
+        size_t nb_high = 0;
+        for(size_t k = 0; k < buses.items[bus].wires[i].wires_in.count; k++) {
+            nb_high += wires.items[buses.items[bus].wires[i].wires_in.items[k].value].value;
+        }
+        assert((nb_high <= 1) && "bus is flickering");
+        bool new_val;
+        if(nb_high > 0) {
+            new_val = true;
+        } else {
+            new_val = false;
+        }
+        if(new_val) {
+            res |= 1 << i;
+        }
+    }
+    return res;
 }
 
 void print_pins(pin_t* pins, size_t pin_size) {

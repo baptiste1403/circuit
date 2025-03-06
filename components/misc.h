@@ -3,6 +3,7 @@
 
 #include "circuit.h"
 #include "gates.h"
+#include <stdlib.h>
 
 wire_id_t* enabler(wire_id_t inputs[BUS_WIDTH], wire_id_t enable) {
     wire_id_t* output = (wire_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, BUS_WIDTH, sizeof(wire_id_t));
@@ -56,6 +57,36 @@ wire_id_t* decoder_4x16(wire_id_t inputs[4]) {
     output[14] = and_gate_4(inputs[3], inputs[2], inputs[1], inverted_inputs[0]);
     output[15] = and_gate_4(inputs[3], inputs[2], inputs[1], inputs[0]);
     return output;
+}
+
+wire_id_t* bus1(wire_id_t inputs[BUS_WIDTH], wire_id_t b1) {
+    wire_id_t* output = (wire_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, 16, sizeof(wire_id_t));
+    wire_id_t not_b1 = not_gate(b1);
+    output[0] = or_gate(inputs[0], b1);
+    output[1] = and_gate(inputs[1], not_b1);
+    output[2] = and_gate(inputs[2], not_b1);
+    output[3] = and_gate(inputs[3], not_b1);
+    output[4] = and_gate(inputs[4], not_b1);
+    output[5] = and_gate(inputs[5], not_b1);
+    output[6] = and_gate(inputs[6], not_b1);
+    output[7] = and_gate(inputs[7], not_b1);
+    return output;
+}
+
+wire_id_t clockbit(size_t size, wire_id_t start) {
+    if(size % 2 != 0) size++;
+    wire_id_t first = not_gate(new_pin());
+    wire_id_t output = first;
+    for(size_t i = 0; i < size; i++) {
+        wire_id_t cur = output;
+        output = not_gate(cur);
+    }
+
+    wire_id_t in = and_gate(start, output);
+
+    set_gate_input(first, INPUT_A, in);
+    set_gate_input(first, INPUT_B, in);
+    return first;
 }
 
 #endif // MISC_H

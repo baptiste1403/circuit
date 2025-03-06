@@ -50,3 +50,22 @@ TEST(decoder_4x16) {
         }
     }
 }
+
+TEST(bus1) {
+    pin_t inputs[BUS_WIDTH];
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        inputs[i] = new_pin();
+    }
+
+    pin_t b1 = new_pin();
+
+    wire_id_t* output = bus1(inputs, b1);
+
+    set_pins(inputs, BUS_WIDTH, 152);
+
+    cute_assert(get_pins(output, BUS_WIDTH) == 152);
+
+    set_pin(b1, true);
+
+    cute_assert(get_pins(output, BUS_WIDTH) == 1);
+}

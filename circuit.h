@@ -3,8 +3,9 @@
 
 #include <stdbool.h>
 #include <stdlib.h>
-#include <assert.h>
 #include <stdio.h>
+#include <assert.h>
+#include <time.h>
 
 #include "arena.h"
 
@@ -84,6 +85,20 @@ typedef struct {
     ssize_t capacity;
 } wires_t;
 
+typedef struct {
+    const char* name;
+    wire_id_t id;
+    bool value;
+    clock_t time;
+    bool clock_init;
+} watch_t;
+
+typedef struct {
+    watch_t* items;
+    size_t count;
+    size_t capacity;
+} watches_t;
+
 typedef wire_id_t pin_t;
 
 wire_id_t nand_gate(wire_id_t inA, wire_id_t inB);
@@ -91,6 +106,7 @@ pin_t new_pin(void);
 void set_pin(wire_id_t pin, bool value);
 void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value);
 bool get_pin(wire_id_t pin);
+unsigned long get_pins(wire_id_t* pins, size_t nb_pins);
 void set_gate_input(wire_id_t gate, input_type_t input_num, wire_id_t wire);
 void connect_gate(wire_id_t output, input_type_t input_num, wire_id_t input);
 bus_id_t new_bus(void);
@@ -98,6 +114,8 @@ void add_bus_input(bus_id_t bus, size_t wire_num, wire_id_t wire);
 void add_bus_inputs(bus_id_t bus, wire_id_t wires[BUS_WIDTH]);
 wire_id_t wire_from_bus(bus_id_t bus, size_t wire_num);
 wire_id_t* wires_from_bus(bus_id_t bus);
+void add_watch(wire_id_t wire, const char* name);
+unsigned long get_bus(bus_id_t bus);
 void print_bus(bus_id_t bus);
 void print_pins(pin_t* pins, size_t pin_size);
 void print_ship_stat(void);
