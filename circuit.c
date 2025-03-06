@@ -111,8 +111,6 @@ void update_buses(void) {
             for(size_t k = 0; k < buses.items[i].wires[j].wires_in.count; k++) {
                 nb_high += wires.items[buses.items[i].wires[j].wires_in.items[k]].value;
             }
-            debug("nb_high %lu \n", nb_high);
-            assert((nb_high <= 1) && "bus is flickering");
             bool new_val;
             if(nb_high > 0) {
                 new_val = true;

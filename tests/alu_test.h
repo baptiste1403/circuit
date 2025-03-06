@@ -1,6 +1,8 @@
 #include "circuit.h"
 #include "alu.h"
 #include "cutest.h"
+#include "misc.h"
+#include <stdbool.h>
 #include <stdlib.h>
 
 TEST(r_shifter) {
@@ -232,11 +234,8 @@ TEST(ALU) {
     add_bus_inputs(busA, inA);
     add_bus_inputs(busB, inB);
 
-    set_pins(inA, BUS_WIDTH, 0);
-
     pin_t carry_in = new_pin();
-    pin_t op[3] = {new_pin(), new_pin(), new_pin()}; 
-    set_pins(op, 3, 3);
+    pin_t op[3] = {new_pin(), new_pin(), new_pin()};
 
     gate_id_t larger;
     gate_id_t equal;
@@ -244,4 +243,76 @@ TEST(ALU) {
     gate_id_t carry_out;
 
     bus_id_t out_bus = alu(busA, busB, carry_in, op, &larger, &equal, &zero, &carry_out);
+
+    pin_t* out = wires_from_bus(out_bus);
+
+    // ADDER
+
+    set_pins(op, 3, 0);
+    set_pins(inA, BUS_WIDTH, 200);
+    set_pins(inB, BUS_WIDTH, 55);
+
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+    cute_assert(get_pin(new_wire(carry_out)) == false);
+
+    set_pins(inA, BUS_WIDTH, 200);
+    set_pins(inB, BUS_WIDTH, 56);
+
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == false);
+    }
+    cute_assert(get_pin(new_wire(carry_out)) == true);
+
+    set_pins(inA, BUS_WIDTH, 200);
+    set_pins(inB, BUS_WIDTH, 55);
+    set_pin(carry_in, true);
+
+    for(size_t i = 0; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == false);
+    }
+    cute_assert(get_pin(new_wire(carry_out)) == true);
+
+    // SHR
+
+    set_pins(op, 3, 1);
+    set_pins(inA, BUS_WIDTH, 255);
+    set_pin(carry_in, false);
+
+    for(size_t i = 0; i < BUS_WIDTH-1; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+    cute_assert(get_pin(out[7]) == false);
+    cute_assert(get_pin(new_wire(carry_out)) == true);
+
+    set_pins(inA, BUS_WIDTH, 255);
+    set_pin(carry_in, true);
+
+    for(size_t i = 0; i < BUS_WIDTH-1; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+    cute_assert(get_pin(out[7]) == true);
+    cute_assert(get_pin(new_wire(carry_out)) == true);
+
+    // SHL
+
+    set_pins(op, 3, 2);
+    set_pins(inA, BUS_WIDTH, 255);
+    set_pin(carry_in, false);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+    cute_assert(get_pin(out[0]) == false);
+    cute_assert(get_pin(new_wire(carry_out)) == true);
+
+    set_pins(inA, BUS_WIDTH, 255);
+    set_pin(carry_in, true);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+    cute_assert(get_pin(out[0]) == true);
+    cute_assert(get_pin(new_wire(carry_out)) == true);
 }
