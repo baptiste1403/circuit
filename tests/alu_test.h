@@ -315,4 +315,79 @@ TEST(ALU) {
     }
     cute_assert(get_pin(out[0]) == true);
     cute_assert(get_pin(new_wire(carry_out)) == true);
+
+    // INVERTER
+
+    set_pins(op, 3, 3);
+    set_pins(inA, BUS_WIDTH, 255);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == false);
+    }
+
+    set_pins(inA, BUS_WIDTH, 0);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+
+    // ANDER
+    set_pins(op, 3, 4);
+    set_pins(inA, BUS_WIDTH, 85);
+    set_pins(inB, BUS_WIDTH, 170);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == false);
+    }
+
+    // ORER
+
+    set_pins(op, 3, 5);
+    set_pins(inA, BUS_WIDTH, 85);
+    set_pins(inB, BUS_WIDTH, 170);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+
+    // XORER
+
+    set_pins(op, 3, 6);
+    set_pins(inA, BUS_WIDTH, 85);
+    set_pins(inB, BUS_WIDTH, 170);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == true);
+    }
+
+    set_pins(inA, BUS_WIDTH, 170);
+    set_pins(inB, BUS_WIDTH, 170);
+
+    for(size_t i = 1; i < BUS_WIDTH; i++) {
+        cute_assert(get_pin(out[i]) == false);
+    }
+
+    // COMPARATOR
+
+    set_pins(op, 3, 7);
+
+    set_pins(inA, BUS_WIDTH, 85);
+    set_pins(inB, BUS_WIDTH, 170);
+    cute_assert(get_pin(new_wire(larger)) == false);
+    cute_assert(get_pin(new_wire(equal)) == false);
+
+    set_pins(inA, BUS_WIDTH, 170);
+    set_pins(inB, BUS_WIDTH, 170);
+    cute_assert(get_pin(new_wire(equal)) == true);
+
+    set_pins(inA, BUS_WIDTH, 200);
+    set_pins(inB, BUS_WIDTH, 170);
+    cute_assert(get_pin(new_wire(larger)) == true);
+    cute_assert(get_pin(new_wire(equal)) == false);
+
+    set_pins(inA, BUS_WIDTH, 0);
+    set_pins(inB, BUS_WIDTH, 0);
+
+    cute_assert(get_pin(new_wire(equal)) == true);
+    cute_assert(get_pin(new_wire(zero)) == true);
 }
