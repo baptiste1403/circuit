@@ -10,7 +10,7 @@ gate_id_t* r_shifter(wire_id_t inputs[BUS_WIDTH], wire_id_t shift_in, gate_id_t*
     set_pin(s, true);
     gate_id_t* reg_in = memory(inputs, s);
     
-    gate_id_t inputs_out_reg[BUS_WIDTH] = {
+    wire_id_t inputs_out_reg[BUS_WIDTH] = {
         new_wire(reg_in[1]),
         new_wire(reg_in[2]),
         new_wire(reg_in[3]),
@@ -29,7 +29,7 @@ gate_id_t* l_shifter(wire_id_t inputs[BUS_WIDTH], wire_id_t shift_in, gate_id_t*
     set_pin(s, true);
     gate_id_t* reg_in = memory(inputs, s);
     
-    gate_id_t inputs_out_reg[BUS_WIDTH] = {
+    wire_id_t inputs_out_reg[BUS_WIDTH] = {
         shift_in,
         new_wire(reg_in[0]),
         new_wire(reg_in[1]),
@@ -189,7 +189,7 @@ bus_id_t alu(bus_id_t busA, bus_id_t busB, wire_id_t carry_in, wire_id_t op[3], 
             e_ander[i],
             e_orer[i],
             e_xorer[i],
-            NO_INPUT
+            NO_WIRE
         };
         add_bus_input(bus_out, i, new_wire(or_gate_8(or_gate_in)));
     }

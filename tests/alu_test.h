@@ -14,7 +14,7 @@ TEST(r_shifter) {
     gate_id_t shift_out_ptr;
 
     set_pins(input, BUS_WIDTH, 255);
-    pin_t* output = new_wires(r_shifter(input, NO_INPUT, &shift_out_ptr), BUS_WIDTH);
+    pin_t* output = new_wires(r_shifter(input, NO_WIRE, &shift_out_ptr), BUS_WIDTH);
 
     for(size_t i = 1; i < BUS_WIDTH-1; i++) {
         cute_assert(get_pin(output[i]) == true);
@@ -32,7 +32,7 @@ TEST(l_shifter) {
     gate_id_t shift_out_ptr;
 
     set_pins(input, BUS_WIDTH, 255);
-    pin_t* output = new_wires(l_shifter(input, NO_INPUT, &shift_out_ptr), BUS_WIDTH);
+    pin_t* output = new_wires(l_shifter(input, NO_WIRE, &shift_out_ptr), BUS_WIDTH);
 
     cute_assert(get_pin(new_wire(shift_out_ptr)) == true);
     cute_assert(get_pin(output[0]) == false);

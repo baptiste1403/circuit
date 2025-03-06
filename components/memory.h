@@ -6,10 +6,10 @@
 #include "misc.h"
 
 gate_id_t bit_memory(wire_id_t in, wire_id_t set) {
-    gate_id_t gate1 = nand_gate(NO_INPUT, NO_INPUT);
-    gate_id_t gate2 = nand_gate(NO_INPUT, NO_INPUT);
-    gate_id_t gate3 = nand_gate(NO_INPUT, NO_INPUT);
-    gate_id_t gate4 = nand_gate(NO_INPUT, NO_INPUT);
+    gate_id_t gate1 = nand_gate(NO_WIRE, NO_WIRE);
+    gate_id_t gate2 = nand_gate(NO_WIRE, NO_WIRE);
+    gate_id_t gate3 = nand_gate(NO_WIRE, NO_WIRE);
+    gate_id_t gate4 = nand_gate(NO_WIRE, NO_WIRE);
     
     set_gate_input(gate1, INPUT_A, in);
     set_gate_input(gate2, INPUT_B, set);

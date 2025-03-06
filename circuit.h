@@ -28,7 +28,12 @@
 #define BUS_WIDTH 8
 
 typedef ssize_t gate_id_t;
-typedef ssize_t wire_id_t;
+typedef struct {
+    ssize_t value;
+} wire_id_t;
+
+#define NO_WIRE ((wire_id_t){NO_INPUT})
+
 typedef ssize_t bus_id_t;
 
 typedef struct {
@@ -53,7 +58,7 @@ typedef struct {
 } wire_t;
 
 typedef struct {
-    ssize_t* items;
+    wire_id_t* items;
     size_t count;
     size_t capacity;
 } ids_t;

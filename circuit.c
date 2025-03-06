@@ -11,7 +11,7 @@ wire_id_t new_wire(gate_id_t input) {
     wire.input = input;
     arena_da_append(&CIRCUIT_ARENA_CONTEXT, &wires, wire);
     simulate();
-    return wires.count-1;
+    return (wire_id_t){wires.count-1};
 }
 
 wire_id_t* new_wires(gate_id_t* gates, size_t gates_size) {
@@ -37,7 +37,7 @@ pin_t new_pin(void) {
 }
 
 void set_pin(wire_id_t pin, bool value) {
-    wires.items[pin].value = value;
+    wires.items[pin.value].value = value;
     debug("set pin(%ld) => %d\n", pin, value);
     simulate();
 }
@@ -50,7 +50,7 @@ void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value) {
 }
 
 bool get_pin(wire_id_t pin) {
-    return wires.items[pin].value;
+    return wires.items[pin.value].value;
 }
 
 void set_gate_input(gate_id_t gate, input_type_t input_num, wire_id_t wire) {
@@ -63,7 +63,7 @@ void connect_gate(gate_id_t output, input_type_t input_num, gate_id_t input) {
 }
 
 void set_wire_input(wire_id_t wire, gate_id_t gate) {
-    wires.items[wire].input = gate;
+    wires.items[wire.value].input = gate;
     simulate();
 }
 
@@ -109,7 +109,7 @@ void update_buses(void) {
         for(size_t j = 0; j < BUS_WIDTH; j++) {
             size_t nb_high = 0;
             for(size_t k = 0; k < buses.items[i].wires[j].wires_in.count; k++) {
-                nb_high += wires.items[buses.items[i].wires[j].wires_in.items[k]].value;
+                nb_high += wires.items[buses.items[i].wires[j].wires_in.items[k].value].value;
             }
             assert((nb_high <= 1) && "bus is flickering");
             bool new_val;
@@ -119,7 +119,7 @@ void update_buses(void) {
                 new_val = false;
             }
             for(size_t k = 0; k < buses.items[i].wires[j].wires_out.count; k++) {
-                wires.items[buses.items[i].wires[j].wires_out.items[k]].value = new_val;
+                wires.items[buses.items[i].wires[j].wires_out.items[k].value].value = new_val;
             }
         }
     }
@@ -135,8 +135,8 @@ void update_wires(void) {
 bool update_gates(void) {
     bool stable = true;
     for(ssize_t i = 0; i < gates.count; i++) {
-        bool inA = (gates.items[i].inputs[0] != NO_INPUT) ? wires.items[gates.items[i].inputs[0]].value : false;
-        bool inB = (gates.items[i].inputs[1] != NO_INPUT) ? wires.items[gates.items[i].inputs[1]].value : false;
+        bool inA = (gates.items[i].inputs[0].value != NO_INPUT) ? wires.items[gates.items[i].inputs[0].value].value : false;
+        bool inB = (gates.items[i].inputs[1].value != NO_INPUT) ? wires.items[gates.items[i].inputs[1].value].value : false;
         if(gates.items[i].output != !(inA && inB)) {
             gates.items[i].output = !(inA && inB);
             debug("%d, %d => %d\n", inA, inB, gates.items[i].output);
@@ -157,7 +157,7 @@ void print_bus(bus_id_t bus) {
     for(ssize_t i = BUS_WIDTH-1; i >= 0; i--) {
         size_t nb_high = 0;
         for(size_t k = 0; k < buses.items[bus].wires[i].wires_in.count; k++) {
-            nb_high += wires.items[buses.items[bus].wires[i].wires_in.items[k]].value;
+            nb_high += wires.items[buses.items[bus].wires[i].wires_in.items[k].value].value;
         }
         assert((nb_high <= 1) && "bus is flickering");
         bool new_val;
@@ -173,7 +173,7 @@ void print_bus(bus_id_t bus) {
 
 void print_pins(pin_t* pins, size_t pin_size) {
     for(ssize_t i = pin_size-1; i >= 0; i--) {
-        printf("%d ", wires.items[pins[i]].value);
+        printf("%d ", wires.items[pins[i].value].value);
     }
     printf("\n");
 }
