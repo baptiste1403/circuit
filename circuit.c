@@ -73,6 +73,10 @@ void set_gate_input(wire_id_t gate, input_type_t input_num, wire_id_t wire) {
     simulate();
 }
 
+void connect_wires(wire_id_t from, wire_id_t to) {
+    wires.items[to.value].input = wires.items[from.value].input;
+}
+
 void connect_gate(wire_id_t output, input_type_t input_num, wire_id_t input) {
     set_gate_input(input, input_num, output);
 }
@@ -124,7 +128,6 @@ void add_watch(wire_id_t wire, const char* name) {
         .name = name,
         .id = wire,
         .value = false,
-        .clock_init = false
     };
     arena_da_append(&CIRCUIT_ARENA_CONTEXT, &watches, watch);
 }
@@ -172,18 +175,10 @@ bool update_gates(void) {
 }
 
 void trigger_watches(void) {
-    clock_t end = clock();
     for(size_t i = 0; i < watches.count; i++) {
         if(get_pin(watches.items[i].id) != watches.items[i].value) {
-            if(watches.items[i].clock_init) {
-                double elapsed_time = (double)(end - watches.items[i].time) / (double)CLOCKS_PER_SEC;
-                printf("watch \"%s\" changed (%d -> %d) | time since last update : %f sec\n", watches.items[i].name, watches.items[i].value, get_pin(watches.items[i].id), elapsed_time);
-            } else {
-                printf("watch \"%s\" changed (%d -> %d)\n", watches.items[i].name, watches.items[i].value, get_pin(watches.items[i].id));
-            }
+            printf("watch \"%s\" changed (%d -> %d)\n", watches.items[i].name, watches.items[i].value, get_pin(watches.items[i].id));
             watches.items[i].value = get_pin(watches.items[i].id);
-            watches.items[i].clock_init = true;
-            watches.items[i].time = end;
         }
     }
 }

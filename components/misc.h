@@ -73,4 +73,11 @@ wire_id_t* bus1(wire_id_t inputs[BUS_WIDTH], wire_id_t b1) {
     return output;
 }
 
+wire_id_t clockbit(wire_id_t start) {
+    pin_t in = new_pin();
+    wire_id_t c = not_gate(and_gate(start, in));
+    connect_wires(c, in);
+    return c;
+}
+
 #endif // MISC_H

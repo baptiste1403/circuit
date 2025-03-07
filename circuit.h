@@ -89,8 +89,6 @@ typedef struct {
     const char* name;
     wire_id_t id;
     bool value;
-    clock_t time;
-    bool clock_init;
 } watch_t;
 
 typedef struct {
@@ -108,6 +106,7 @@ void set_pins(wire_id_t* wire_ids, size_t nb_pins, long unsigned value);
 bool get_pin(wire_id_t pin);
 unsigned long get_pins(wire_id_t* pins, size_t nb_pins);
 void set_gate_input(wire_id_t gate, input_type_t input_num, wire_id_t wire);
+void connect_wires(wire_id_t from, wire_id_t to);
 void connect_gate(wire_id_t output, input_type_t input_num, wire_id_t input);
 bus_id_t new_bus(void);
 void add_bus_input(bus_id_t bus, size_t wire_num, wire_id_t wire);
