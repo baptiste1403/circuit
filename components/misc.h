@@ -73,17 +73,22 @@ wire_id_t* bus1(wire_id_t inputs[BUS_WIDTH], wire_id_t b1) {
     return output;
 }
 
-wire_id_t clockbit(wire_id_t start, wire_id_t* clk_delayed) {
+wire_id_t clockbit(wire_id_t start, wire_id_t* clk_e, wire_id_t* clk_s) {
     pin_t in = new_pin();
+    wire_id_t clk;
+    wire_id_t clk_delayed;
     wire_id_t c = not_gate(and_gate(start, in));
+    clk = c;
     for(size_t i = 0; i < 10000; i++) {
         c = not_gate(c);
     }
-    *clk_delayed = c;
+    clk_delayed = c;
     for(size_t i = 0; i < 10000; i++) {
         c = not_gate(c);
     }
     connect_wires(c, in);
+    *clk_e = or_gate(clk, clk_delayed);
+    *clk_s = and_gate(clk, clk_delayed);
     return c;
 }
 #endif // MISC_H
