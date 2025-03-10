@@ -8,20 +8,7 @@ TEST(stepper) {
     wire_id_t clock = new_pin();
     wire_id_t reset = new_pin();
 
-    //set_pin(clock, true);
-
-    add_watch(clock, "clock");
-    add_watch(reset, "reset");
-
     wire_id_t* steps = stepper(clock, reset);
-
-    add_watch(steps[0], "step1");
-    add_watch(steps[1], "step2");
-    add_watch(steps[2], "step3");
-    add_watch(steps[3], "step4");
-    add_watch(steps[4], "step5");
-    add_watch(steps[5], "step6");
-    add_watch(steps[6], "step7");
 
     for(size_t i = 0; i < 7; i++) {
         if(i == 0) {
@@ -106,29 +93,6 @@ TEST(control_unit) {
                   &e_bus_1, &e_IAR, &e_RAM, &e_ACC, &e_R0, &e_R1, &e_R2, &e_R3,
                   &s_MAR, &s_IAR, &s_IR, &s_ACC, &s_RAM, &s_TMP, &s_R0, &s_R1, &s_R2, &s_R3,
                   &ALU_ops);
-
-    add_watch(clock, "clock");
-    add_watch(clock_enable, "clock_enable");
-    add_watch(clock_set, "clock_set");
-    
-
-    add_watch(e_bus_1, "e_bus_1");
-    add_watch(e_IAR, "e_IAR");
-    add_watch(e_RAM, "e_RAM");
-    add_watch(e_ACC, "e_ACC");
-    add_watch(e_R0, "e_R0");
-    add_watch(e_R1, "e_R1");
-    add_watch(e_R2, "e_R2");
-    add_watch(e_R3, "e_R3");
-    add_watch(s_MAR, "s_MAR");
-    add_watch(s_IAR, "s_IAR");
-    add_watch(s_IR, "s_IR");
-    add_watch(s_ACC, "s_ACC");
-    add_watch(s_TMP, "s_TMP");
-    add_watch(s_R0, "s_R0");
-    add_watch(s_R1, "s_R1");
-    add_watch(s_R2, "s_R2");
-    add_watch(s_R3, "s_R3");
 
     set_pin(clock_enable, true);
     set_pin(clock_set, true);

@@ -21,6 +21,21 @@ TEST(enabler) {
     }
 }
 
+TEST(decoder_2x4) {
+    wire_id_t inputs[2];
+    for(size_t i = 0; i < 2; i++) {
+        inputs[i] = new_pin();
+    }
+
+    wire_id_t* outputs = decoder_2x4(inputs);
+    for(size_t i = 0; i < 2; i++) {
+        set_pins(inputs, 2, i);
+        for(size_t j = 0; j < 4; j++) {
+            cute_assert(get_pin(outputs[j]) == ((j == i) ? true : false));
+        }
+    }
+}
+
 TEST(decoder_3x8) {
     wire_id_t inputs[3];
     for(size_t i = 0; i < 3; i++) {
