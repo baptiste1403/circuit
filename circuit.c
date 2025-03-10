@@ -124,6 +124,7 @@ wire_id_t* wires_from_bus(bus_id_t bus) {
 }
 
 void add_watch(wire_id_t wire, const char* name) {
+    if(wire.value == NO_INPUT) return;
     watch_t watch = {
         .name = name,
         .id = wire,
