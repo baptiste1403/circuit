@@ -54,9 +54,10 @@ void control_unit(wire_id_t clock, wire_id_t clock_set, wire_id_t clock_enable, 
     *s_R1 = NO_WIRE;
     *s_R2 = NO_WIRE;
     *s_R3 = NO_WIRE;
-    *ALU_ops[0] = NO_WIRE;
-    *ALU_ops[1] = NO_WIRE;
-    *ALU_ops[2] = NO_WIRE;
+    *ALU_ops = (wire_id_t*)arena_calloc(&CIRCUIT_ARENA_CONTEXT, 3, sizeof(wire_id_t));
+    (*ALU_ops)[0] = NO_WIRE;
+    (*ALU_ops)[1] = NO_WIRE;
+    (*ALU_ops)[2] = NO_WIRE;
     
     wire_id_t reset = new_pin();
     wire_id_t* steps = stepper(clock, reset);
@@ -90,9 +91,9 @@ void control_unit(wire_id_t clock, wire_id_t clock_set, wire_id_t clock_enable, 
     // ALU step 6
     e_acc_alu = and_gate_3(steps[5], ir[0], not_gate(and_gate_3(ir[1], ir[2], ir[3])));
     s_regB_alu = e_acc_alu;
-    *ALU_ops[0] = and_gate_3(ir[1], ir[0], steps[4]);
-    *ALU_ops[1] = and_gate_3(ir[2], ir[0], steps[4]);
-    *ALU_ops[2] = and_gate_3(ir[3], ir[0], steps[4]);
+    (*ALU_ops)[0] = and_gate_3(ir[1], ir[0], steps[4]);
+    (*ALU_ops)[1] = and_gate_3(ir[2], ir[0], steps[4]);
+    (*ALU_ops)[2] = and_gate_3(ir[3], ir[0], steps[4]);
 
     // -------------------------- CONTROL SECTION ---------------------------
 
